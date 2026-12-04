@@ -1,11 +1,11 @@
 # Go Report Card
 
-**Grade: A+** (99.4%)
+**Grade: A+** (100.0%)
 
 | Metric | Value |
 | ------ | ----- |
 | Files | 37 |
-| Issues | 2 |
+| Issues | 0 |
 
 ## Checks
 
@@ -13,20 +13,12 @@
 | ----- | ----- |
 | gofmt | 100% |
 | go_vet | 100% |
-| gocyclo | 94% |
+| gocyclo | 100% |
 | ineffassign | 100% |
 | license | 100% |
 | misspell | 100% |
 
-## Issues
-
-### gocyclo
-
-- `coverage_completion_test.go`
-  - Line 192: cyclomatic complexity 20 for function TestCoveragePropertiesSelectorsAndUtilities
-  - Line 36: cyclomatic complexity 17 for function TestCoverageArrayFilterAndQueryEdges
-- `traversal.go`
-  - Line 641: cyclomatic complexity 23 for function getChildrenWithSiblingType
+No issues found. Nice work!
 
 ---
 
