@@ -33,7 +33,7 @@ func coverageDocument(t *testing.T) *Document {
 	</body></html>`)
 }
 
-func TestCoverageArrayFilterAndQueryEdges(t *testing.T) {
+func TestCoverageIndexEdges(t *testing.T) {
 	d := coverageDocument(t)
 	ps := d.Find("p")
 	empty := d.Find("missing")
@@ -57,7 +57,11 @@ func TestCoverageArrayFilterAndQueryEdges(t *testing.T) {
 	if got := ps.IndexOfSelection(empty); got != -1 {
 		t.Fatalf("IndexOfSelection(empty) = %d", got)
 	}
+}
 
+func TestCoverageSelectionFilters(t *testing.T) {
+	d := coverageDocument(t)
+	ps := d.Find("p")
 	if got := ps.Union(ps.First()).Length(); got != 3 {
 		t.Fatalf("Union length = %d", got)
 	}
@@ -88,7 +92,10 @@ func TestCoverageArrayFilterAndQueryEdges(t *testing.T) {
 	if got := largeSel.NotNodes(large[0]).Length(); got != minNodesForSet-1 {
 		t.Fatalf("large NotNodes length = %d", got)
 	}
+}
 
+func TestCoverageEachWithBreakEmpty(t *testing.T) {
+	empty := coverageDocument(t).Find("missing")
 	called := 0
 	empty.EachWithBreak(func(int, *Selection) bool { called++; return true })
 	if called != 0 {
@@ -189,7 +196,7 @@ func TestCoverageManipulationVariants(t *testing.T) {
 	(&Selection{Nodes: []*html.Node{text}, document: d}).eachNodeHtml("<b></b>", true, func(*html.Node, []*html.Node) {})
 }
 
-func TestCoveragePropertiesSelectorsAndUtilities(t *testing.T) {
+func TestCoverageSelectionProperties(t *testing.T) {
 	d := coverageDocument(t)
 	empty := d.Find("missing")
 	if value, err := empty.Html(); value != "" || err != nil {
@@ -211,7 +218,9 @@ func TestCoveragePropertiesSelectorsAndUtilities(t *testing.T) {
 	if getAttributePtr("x", nil) != nil {
 		t.Fatal("getAttributePtr(nil) was non-nil")
 	}
+}
 
+func TestCoverageSelectorNodeEdges(t *testing.T) {
 	if _, ok := SelectorForNode(&html.Node{Type: html.ElementNode, Data: "orphan", Parent: &html.Node{Type: html.TextNode}}); ok {
 		t.Fatal("selector for invalid parent unexpectedly succeeded")
 	}
@@ -226,7 +235,11 @@ func TestCoveragePropertiesSelectorsAndUtilities(t *testing.T) {
 	if _, _, ok := selectorStep(orphan, true); ok {
 		t.Fatal("detached child selector unexpectedly succeeded")
 	}
+}
 
+func TestCoverageNodeNamesAndRendering(t *testing.T) {
+	d := coverageDocument(t)
+	empty := d.Find("missing")
 	if got := NodeName(empty); got != "" {
 		t.Fatalf("empty NodeName = %q", got)
 	}
@@ -245,7 +258,9 @@ func TestCoveragePropertiesSelectorsAndUtilities(t *testing.T) {
 	if _, err := OuterHtml(&Selection{Nodes: []*html.Node{{Type: html.ErrorNode}}, document: d}); err == nil {
 		t.Fatal("OuterHtml invalid node returned nil")
 	}
+}
 
+func TestCoverageAppendWithoutDuplicatesLarge(t *testing.T) {
 	large := make([]*html.Node, minNodesForSet)
 	for i := range large {
 		large[i] = &html.Node{Type: html.ElementNode, Data: "x"}

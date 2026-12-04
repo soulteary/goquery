@@ -641,47 +641,14 @@ func getChildrenNodes(nodes []*html.Node, st siblingType) []*html.Node {
 func getChildrenWithSiblingType(parent *html.Node, st siblingType, skipNode *html.Node,
 	untilFunc func(*html.Node) bool) (result []*html.Node) {
 
-	// Create the iterator function
-	var iter = func(cur *html.Node) (ret *html.Node) {
-		// Based on the sibling type requested, iterate the right way
-		for {
-			switch st {
-			case siblingAll, siblingAllIncludingNonElements:
-				if cur == nil {
-					// First iteration, start with first child of parent
-					// Skip node if required
-					if ret = parent.FirstChild; ret == skipNode && skipNode != nil {
-						ret = skipNode.NextSibling
-					}
-				} else {
-					// Skip node if required
-					if ret = cur.NextSibling; ret == skipNode && skipNode != nil {
-						ret = skipNode.NextSibling
-					}
-				}
-			case siblingPrev, siblingPrevAll, siblingPrevUntil:
-				if cur == nil {
-					// Start with previous sibling of the skip node
-					ret = skipNode.PrevSibling
-				} else {
-					ret = cur.PrevSibling
-				}
-			case siblingNext, siblingNextAll, siblingNextUntil:
-				if cur == nil {
-					// Start with next sibling of the skip node
-					ret = skipNode.NextSibling
-				} else {
-					ret = cur.NextSibling
-				}
-			default:
-				panic("Invalid sibling type.")
-			}
-			if ret == nil || ret.Type == html.ElementNode || st == siblingAllIncludingNonElements {
-				return
-			}
-			// Not a valid node, try again from this one
-			cur = ret
+	first := firstSibling(parent, st, skipNode)
+	reverse := st < siblingAll
+	includeNonElements := st == siblingAllIncludingNonElements
+	matching := func(node *html.Node) *html.Node {
+		for node != nil && (node == skipNode || (!includeNonElements && node.Type != html.ElementNode)) {
+			node = stepSibling(node, reverse)
 		}
+		return node
 	}
 
 	// For the cases that collect every matching sibling, count them in a
@@ -692,13 +659,13 @@ func getChildrenWithSiblingType(parent *html.Node, st siblingType, skipNode *htm
 	switch st {
 	case siblingAll, siblingAllIncludingNonElements, siblingPrevAll, siblingNextAll:
 		n := 0
-		for c := iter(nil); c != nil; c = iter(c) {
+		for c := matching(first); c != nil; c = matching(stepSibling(c, reverse)) {
 			n++
 		}
 		result = make([]*html.Node, 0, n)
 	}
 
-	for c := iter(nil); c != nil; c = iter(c) {
+	for c := matching(first); c != nil; c = matching(stepSibling(c, reverse)) {
 		// If this is an ...Until case, test before append (returns true
 		// if the until condition is reached)
 		if st == siblingNextUntil || st == siblingPrevUntil {
@@ -713,6 +680,27 @@ func getChildrenWithSiblingType(parent *html.Node, st siblingType, skipNode *htm
 		}
 	}
 	return
+}
+
+// firstSibling chooses the starting node for a sibling request.
+func firstSibling(parent *html.Node, st siblingType, skipNode *html.Node) *html.Node {
+	switch st {
+	case siblingAll, siblingAllIncludingNonElements:
+		return parent.FirstChild
+	case siblingPrev, siblingPrevAll, siblingPrevUntil:
+		return skipNode.PrevSibling
+	case siblingNext, siblingNextAll, siblingNextUntil:
+		return skipNode.NextSibling
+	default:
+		panic("Invalid sibling type.")
+	}
+}
+
+func stepSibling(node *html.Node, reverse bool) *html.Node {
+	if reverse {
+		return node.PrevSibling
+	}
+	return node.NextSibling
 }
 
 // Internal implementation of parent nodes that return a raw slice of Nodes.
