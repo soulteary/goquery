@@ -63,32 +63,7 @@ func selectorStep(node *html.Node, isTarget bool) (value string, optimized, ok b
 	}
 
 	classes := strings.Fields(nodeAttribute(node, "class"))
-	needsClasses := false
-	needsNthChild := false
-	elementIndex := 0
-	ownIndex := -1
-
-	for sibling := parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
-		if sibling.Type != html.ElementNode {
-			continue
-		}
-
-		if sibling == node {
-			ownIndex = elementIndex
-			elementIndex++
-			continue
-		}
-		elementIndex++
-
-		if sibling.Data != tag {
-			continue
-		}
-
-		needsClasses = true
-		if len(classes) == 0 || nodeHasAllClasses(sibling, classes) {
-			needsNthChild = true
-		}
-	}
+	ownIndex, needsClasses, needsNthChild := selectorSiblingPosition(parent, node, classes)
 
 	if ownIndex < 0 {
 		return "", false, false
@@ -123,6 +98,36 @@ func nodeAttribute(node *html.Node, name string) string {
 	return ""
 }
 
+func selectorSiblingPosition(parent, node *html.Node, classes []string) (ownIndex int, needsClasses, needsNthChild bool) {
+	tag := node.Data
+	elementIndex := 0
+	ownIndex = -1
+
+	for sibling := parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
+		if sibling.Type != html.ElementNode {
+			continue
+		}
+
+		if sibling == node {
+			ownIndex = elementIndex
+			elementIndex++
+			continue
+		}
+		elementIndex++
+
+		if sibling.Data != tag {
+			continue
+		}
+
+		needsClasses = true
+		if len(classes) == 0 || nodeHasAllClasses(sibling, classes) {
+			needsNthChild = true
+		}
+	}
+
+	return
+}
+
 func nodeHasAllClasses(node *html.Node, classes []string) bool {
 	siblingClasses := make(map[string]struct{})
 	for _, class := range strings.Fields(nodeAttribute(node, "class")) {
@@ -149,16 +154,11 @@ func escapeCSSIdentifier(value string) string {
 		switch {
 		case r == 0:
 			result.WriteRune(utf8.RuneError)
-		case r >= 0x1 && r <= 0x1f || r == 0x7f:
-			writeCSSCodePointEscape(&result, r)
-		case i == 0 && r >= '0' && r <= '9':
-			writeCSSCodePointEscape(&result, r)
-		case i == 1 && r >= '0' && r <= '9' && runes[0] == '-':
+		case needsCSSCodePointEscape(r, i, runes[0]):
 			writeCSSCodePointEscape(&result, r)
 		case i == 0 && r == '-' && len(runes) == 1:
 			result.WriteString(`\-`)
-		case r >= utf8.RuneSelf || r == '-' || r == '_' ||
-			r >= '0' && r <= '9' || r >= 'A' && r <= 'Z' || r >= 'a' && r <= 'z':
+		case isLiteralCSSIdentifierRune(r):
 			result.WriteRune(r)
 		default:
 			result.WriteByte('\\')
@@ -166,6 +166,18 @@ func escapeCSSIdentifier(value string) string {
 		}
 	}
 	return result.String()
+}
+
+func needsCSSCodePointEscape(r rune, index int, first rune) bool {
+	if r >= 0x1 && r <= 0x1f || r == 0x7f {
+		return true
+	}
+	return r >= '0' && r <= '9' && (index == 0 || index == 1 && first == '-')
+}
+
+func isLiteralCSSIdentifierRune(r rune) bool {
+	return r >= utf8.RuneSelf || r == '-' || r == '_' ||
+		r >= '0' && r <= '9' || r >= 'A' && r <= 'Z' || r >= 'a' && r <= 'z'
 }
 
 func writeCSSCodePointEscape(result *strings.Builder, r rune) {
