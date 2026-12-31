@@ -15,8 +15,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Verify automatic toolchain selection from each supported bootstrap release.
-  GOTOOLCHAIN: auto
   GOPROXY: https://proxy.golang.org,direct
 
 jobs:
@@ -37,10 +35,10 @@ jobs:
           go-version: ${{ matrix.go-version }}
           cache: true
 
-      - name: Show bootstrap and selected Go toolchains
+      - name: Test with module toolchain selection
+        # setup-go defaults to local. Allow each bootstrap Go to select the required toolchain.
+        env:
+          GOTOOLCHAIN: auto
         run: |
-          go env GOTOOLCHAIN
           go version
-
-      - name: Test
-        run: go test -race -cover ./...
+          go test -race -cover ./...
