@@ -43,8 +43,7 @@ Required Go version:
 * For `v1.9.0` of goquery, Go 1.18+ is required due to the use of generics.
 * For previous goquery versions, a Go version of 1.1+ was required because of the `net/html` dependency.
 
-Fork releases require Go 1.26 or later and are tested on the latest two
-supported Go versions.
+This fork requires Go 1.27.5 or later. CI tests it on Linux, macOS and Windows.
 
 ```sh
 go get github.com/soulteary/goquery@v1.14.1

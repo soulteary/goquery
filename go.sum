@@ -1,4 +1,4 @@
-github.com/soulteary/cascadia v1.1.1 h1:+QoGMAG9huGQK9eloQj1TxXJ3nh3I7WTEh/m5gG6bCw=
-github.com/soulteary/cascadia v1.1.1/go.mod h1:UibYWvjbqB6kxSsTp00gRHu50flLV42bXABr3i6tD4U=
+github.com/soulteary/cascadia v1.1.2 h1:oPC611fge18Ge4cuMwluFPgS9LJpTL9YejDN8VJOx0U=
+github.com/soulteary/cascadia v1.1.2/go.mod h1:vQc8lYg7ngfbwv/Qyp1Wr2uje3y45U4BSSSw0vK63dE=
 golang.org/x/net v0.65.0 h1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=
 golang.org/x/net v0.65.0/go.mod h1:ZX1VKpGHFtZWlJzoohc4zR6CQMLvEsAdDFWxAOLWRwQ=
