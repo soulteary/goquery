@@ -35,5 +35,10 @@ jobs:
           go-version: ${{ matrix.go-version }}
           cache: true
 
-      - name: Test
-        run: go test -race -cover ./...
+      - name: Test with module toolchain selection
+        # setup-go defaults to local. Allow each bootstrap Go to select the required toolchain.
+        env:
+          GOTOOLCHAIN: auto
+        run: |
+          go version
+          go test -race -cover ./...
